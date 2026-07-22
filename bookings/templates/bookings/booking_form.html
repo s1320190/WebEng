@@ -1,0 +1,24 @@
+{% extends "bookings/base.html" %}
+
+{% block title %}Book Seat - Movie Bookings{% endblock %}
+
+{% block content %}
+<h2>Book a Seat</h2>
+<p>{{ screening.movie.title }} in {{ screening.hall.name }} on {{ screening.date }} at {{ screening.start_time|time:"H:i" }}</p>
+<p>Selected seat: row {{ seat.row }} seat {{ seat.number }} ({{ seat.get_seat_type_display }})</p>
+
+{% if errors %}
+    <ul>
+        {% for error in errors %}
+            <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" action="{% url 'bookings:booking_request' screening.id seat.id %}">
+    {% csrf_token %}
+    <label for="guest_name">Guest name</label>
+    <input id="guest_name" name="guest_name" type="text" required>
+    <button type="submit">Request booking</button>
+</form>
+{% endblock %}

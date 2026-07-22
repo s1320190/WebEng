@@ -1,0 +1,9 @@
+{% extends "bookings/base.html" %}
+
+{% block title %}Booking Success - Movie Bookings{% endblock %}
+
+{% block content %}
+<h2>Booking confirmed</h2>
+<p>{{ booking }}</p>
+<p><a href="{% url 'bookings:screening_detail' booking.screening.id %}">Back to screening</a></p>
+{% endblock %}

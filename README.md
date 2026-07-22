@@ -25,6 +25,20 @@ Admin
 
 `Movie`, `Hall`, `Seat`, `Screening`, and `Booking` are registered with Django admin.
 
+Callable URLs
+-------------
+
+| URL | View name | Method | Arguments | Return value |
+| --- | --- | --- | --- | --- |
+| `/` | `bookings:home` | GET | None | HTML home page with links to movies and screenings. |
+| `/movies/` | `bookings:movie_list` | GET | None | HTML page listing all movies. |
+| `/movies/<movie_id>/` | `bookings:movie_detail` | GET | `movie_id`: `Movie.id` | HTML page for one movie and its screenings, or 404 if the movie does not exist. |
+| `/screenings/` | `bookings:screening_list` | GET | None | HTML page listing all screenings. |
+| `/screenings/<screening_id>/` | `bookings:screening_detail` | GET | `screening_id`: `Screening.id` | HTML page for one screening with seats and booked-seat state, or 404 if the screening does not exist. |
+| `/screenings/<screening_id>/seats/<seat_id>/book/` | `bookings:booking_form` | GET | `screening_id`: `Screening.id`; `seat_id`: `Seat.id` | HTML booking form for the selected screening and seat, or 404 if the seat is not in the screening hall. |
+| `/screenings/<screening_id>/seats/<seat_id>/book/request/` | `bookings:booking_request` | POST | `screening_id`: `Screening.id`; `seat_id`: `Seat.id`; form field `guest_name` | Redirects to booking success after creating a `Booking`; returns the form with status 400 when validation fails; returns 404 if the seat is not in the screening hall. |
+| `/bookings/<booking_id>/success/` | `bookings:booking_success` | GET | `booking_id`: `Booking.id` | HTML confirmation page for the booking, or 404 if the booking does not exist. |
+
 Useful Commands
 ---------------
 

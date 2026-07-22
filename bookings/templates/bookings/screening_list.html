@@ -1,0 +1,18 @@
+{% extends "bookings/base.html" %}
+
+{% block title %}Screenings - Movie Bookings{% endblock %}
+
+{% block content %}
+<h2>Screenings</h2>
+<ul>
+    {% for screening in screenings %}
+        <li>
+            <a href="{% url 'bookings:screening_detail' screening.id %}">
+                {{ screening.movie.title }} in {{ screening.hall.name }} on {{ screening.date }} at {{ screening.start_time|time:"H:i" }}
+            </a>
+        </li>
+    {% empty %}
+        <li>No screenings are available.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
