@@ -1,4 +1,4 @@
-"""Tests for movie booking database models."""
+"""Tests for the movie booking models and views."""
 
 from datetime import time, timedelta
 
@@ -7,8 +7,10 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.test import TestCase
+from django.urls import resolve, reverse
 from django.utils import timezone
 
+from . import views
 from .models import Booking, Hall, Movie, Screening, Seat
 
 
@@ -171,3 +173,182 @@ class BookingModelTests(TestCase):
     def test_booking_models_are_registered_in_admin(self):
         for model in [Movie, Hall, Seat, Screening, Booking]:
             self.assertTrue(admin.site.is_registered(model))
+
+
+class BookingViewTests(TestCase):
+    def setUp(self):
+        self.movie = Movie.objects.create(
+            title="Interstellar",
+            description="Space travel and time dilation.",
+        )
+        self.hall = Hall.objects.create(name="Main Hall")
+        self.seat = Seat.objects.create(
+            hall=self.hall,
+            row="B",
+            number=7,
+            seat_type=Seat.STANDARD,
+        )
+        self.screening = Screening.objects.create(
+            movie=self.movie,
+            hall=self.hall,
+            date=timezone.localdate() + timedelta(days=1),
+            start_time=time(18, 0),
+        )
+
+    def test_home_page_renders_movies_and_screenings(self):
+        response = self.client.get(reverse("bookings:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Welcome")
+        self.assertIn(self.movie, response.context["movies"])
+        self.assertIn(self.screening, response.context["screenings"])
+
+    def test_movie_list_page_renders_movies(self):
+        response = self.client.get(reverse("bookings:movie_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Interstellar")
+        self.assertIn(self.movie, response.context["movies"])
+
+    def test_movie_detail_page_renders_screenings(self):
+        response = self.client.get(
+            reverse("bookings:movie_detail", args=[self.movie.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["movie"], self.movie)
+        self.assertIn(self.screening, response.context["screenings"])
+
+    def test_missing_movie_returns_not_found(self):
+        response = self.client.get(reverse("bookings:movie_detail", args=[999]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_screening_list_page_renders_screenings(self):
+        response = self.client.get(reverse("bookings:screening_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Interstellar")
+        self.assertIn(self.screening, response.context["screenings"])
+
+    def test_screening_detail_page_renders_availability(self):
+        Booking.objects.create(
+            screening=self.screening,
+            seat=self.seat,
+            guest_name="Booked Guest",
+        )
+
+        response = self.client.get(
+            reverse("bookings:screening_detail", args=[self.screening.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["screening"], self.screening)
+        self.assertIn(self.seat, response.context["seats"])
+        self.assertIn(self.seat.id, response.context["booked_seat_ids"])
+        self.assertContains(response, "booked")
+
+    def test_missing_screening_returns_not_found(self):
+        response = self.client.get(reverse("bookings:screening_detail", args=[999]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_booking_form_page_renders_selected_context(self):
+        response = self.client.get(
+            reverse("bookings:booking_form", args=[self.screening.id, self.seat.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["screening"], self.screening)
+        self.assertEqual(response.context["seat"], self.seat)
+        self.assertContains(response, "Request booking")
+
+    def test_booking_form_rejects_seat_from_another_hall(self):
+        other_hall = Hall.objects.create(name="Small Hall")
+        other_seat = Seat.objects.create(hall=other_hall, row="A", number=1)
+
+        response = self.client.get(
+            reverse("bookings:booking_form", args=[self.screening.id, other_seat.id])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_booking_request_creates_booking_and_redirects_to_success(self):
+        response = self.client.post(
+            reverse("bookings:booking_request", args=[self.screening.id, self.seat.id]),
+            {"guest_name": "Guest Booker"},
+        )
+
+        booking = Booking.objects.get(screening=self.screening, seat=self.seat)
+        self.assertEqual(booking.guest_name, "Guest Booker")
+        self.assertRedirects(
+            response,
+            reverse("bookings:booking_success", args=[booking.id]),
+        )
+
+    def test_booking_request_rerenders_form_when_invalid(self):
+        response = self.client.post(
+            reverse("bookings:booking_request", args=[self.screening.id, self.seat.id]),
+            {"guest_name": ""},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Booking.objects.exists())
+        self.assertContains(response, "Provide a guest name", status_code=400)
+
+    def test_booking_success_page_renders_booking(self):
+        booking = Booking.objects.create(
+            screening=self.screening,
+            seat=self.seat,
+            guest_name="Success Guest",
+        )
+
+        response = self.client.get(
+            reverse("bookings:booking_success", args=[booking.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["booking"], booking)
+        self.assertContains(response, "Booking confirmed")
+
+    def test_booking_urls_resolve_to_view_functions(self):
+        booking = Booking.objects.create(
+            screening=self.screening,
+            seat=self.seat,
+            guest_name="Success Guest",
+        )
+
+        routes = [
+            (reverse("bookings:home"), views.home),
+            (reverse("bookings:movie_list"), views.movie_list),
+            (
+                reverse("bookings:movie_detail", args=[self.movie.id]),
+                views.movie_detail,
+            ),
+            (reverse("bookings:screening_list"), views.screening_list),
+            (
+                reverse("bookings:screening_detail", args=[self.screening.id]),
+                views.screening_detail,
+            ),
+            (
+                reverse(
+                    "bookings:booking_form",
+                    args=[self.screening.id, self.seat.id],
+                ),
+                views.booking_form,
+            ),
+            (
+                reverse(
+                    "bookings:booking_request",
+                    args=[self.screening.id, self.seat.id],
+                ),
+                views.booking_request,
+            ),
+            (
+                reverse("bookings:booking_success", args=[booking.id]),
+                views.booking_success,
+            ),
+        ]
+
+        for url, view_function in routes:
+            self.assertEqual(resolve(url).func, view_function)

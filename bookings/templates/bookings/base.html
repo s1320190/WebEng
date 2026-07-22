@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Movie Bookings{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h1><a href="{% url 'bookings:home' %}">Movie Bookings</a></h1>
+        <nav>
+            <a href="{% url 'bookings:movie_list' %}">Movies</a>
+            <a href="{% url 'bookings:screening_list' %}">Screenings</a>
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

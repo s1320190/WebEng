@@ -1,0 +1,24 @@
+{% extends "bookings/base.html" %}
+
+{% block title %}{{ screening.movie.title }} Screening - Movie Bookings{% endblock %}
+
+{% block content %}
+<h2>{{ screening.movie.title }}</h2>
+<p>{{ screening.hall.name }} on {{ screening.date }} at {{ screening.start_time|time:"H:i" }}</p>
+
+<h3>Seats</h3>
+<ul>
+    {% for seat in seats %}
+        <li>
+            Row {{ seat.row }} seat {{ seat.number }} ({{ seat.get_seat_type_display }})
+            {% if seat.id in booked_seat_ids %}
+                - booked
+            {% else %}
+                - <a href="{% url 'bookings:booking_form' screening.id seat.id %}">book this seat</a>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>No seats are configured for this hall.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
