@@ -1,24 +1,106 @@
 {% extends "bookings/base.html" %}
 
-{% block title %}{{ screening.movie.title }} Screening - Movie Bookings{% endblock %}
+{% block title %}
+{{ screening.movie.title }} - Movie Bookings
+{% endblock %}
 
 {% block content %}
-<h2>{{ screening.movie.title }}</h2>
-<p>{{ screening.hall.name }} on {{ screening.date }} at {{ screening.start_time|time:"H:i" }}</p>
+<section
+    class="page-header"
+    aria-labelledby="screening-title"
+>
+    <p class="eyebrow">Screening Details</p>
 
-<h3>Seats</h3>
-<ul>
-    {% for seat in seats %}
-        <li>
-            Row {{ seat.row }} seat {{ seat.number }} ({{ seat.get_seat_type_display }})
-            {% if seat.id in booked_seat_ids %}
-                - booked
-            {% else %}
-                - <a href="{% url 'bookings:booking_form' screening.id seat.id %}">book this seat</a>
-            {% endif %}
-        </li>
-    {% empty %}
-        <li>No seats are configured for this hall.</li>
-    {% endfor %}
-</ul>
+    <h1 id="screening-title">
+        {{ screening.movie.title }}
+    </h1>
+
+    <dl class="detail-list screening-summary">
+        <div>
+            <dt>Hall</dt>
+            <dd>{{ screening.hall.name }}</dd>
+        </div>
+
+        <div>
+            <dt>Date</dt>
+            <dd>{{ screening.date }}</dd>
+        </div>
+
+        <div>
+            <dt>Start time</dt>
+            <dd>{{ screening.start_time|time:"H:i" }}</dd>
+        </div>
+    </dl>
+</section>
+
+<section
+    class="content-section"
+    aria-labelledby="seat-selection-title"
+>
+    <div class="section-heading">
+        <div>
+            <h2 id="seat-selection-title">
+                Select a Seat
+            </h2>
+
+            <p class="section-description">
+                Choose a seat type to update the seat list
+                without reloading the whole page.
+            </p>
+        </div>
+    </div>
+
+    <div class="seat-filter">
+        <label for="seat-type-filter">
+            Seat type
+        </label>
+
+        <select
+            id="seat-type-filter"
+            name="seat_type"
+            hx-get="{% url 'bookings:screening_seats' screening.id %}"
+            hx-trigger="change"
+            hx-target="#seat-list"
+            hx-swap="innerHTML"
+            hx-indicator="#seat-loading"
+        >
+            <option value="all">
+                All seat types
+            </option>
+
+            <option value="standard">
+                Standard
+            </option>
+
+            <option value="premium">
+                Premium
+            </option>
+
+            <option value="accessible">
+                Accessible
+            </option>
+        </select>
+
+        <p
+            id="seat-loading"
+            class="htmx-indicator loading-message"
+            role="status"
+        >
+            Updating seats...
+        </p>
+    </div>
+
+    <div id="seat-list">
+        {% include "bookings/partials/seat_list.html" %}
+    </div>
+</section>
+
+<p>
+    <a
+        class="button button-secondary"
+        href="{% url 'bookings:screening_list' %}"
+    >
+        Back to screenings
+    </a>
+</p>
 {% endblock %}

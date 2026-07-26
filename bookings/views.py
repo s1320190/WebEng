@@ -42,26 +42,68 @@ def screening_list(request):
         {"screenings": screenings},
     )
 
-
 def screening_detail(request, screening_id):
     """Render one screening with seat availability information."""
     screening = get_object_or_404(
-        Screening.objects.select_related("movie", "hall"), pk=screening_id
+        Screening.objects.select_related("movie", "hall"),
+        pk=screening_id,
     )
+
     seats = screening.hall.seats.all()
+
     booked_seat_ids = set(
         screening.bookings.values_list("seat_id", flat=True)
     )
+
+    context = {
+        "screening": screening,
+        "seats": seats,
+        "booked_seat_ids": booked_seat_ids,
+        "selected_seat_type": "all",
+    }
+
     return render(
         request,
         "bookings/screening_detail.html",
-        {
-            "screening": screening,
-            "seats": seats,
-            "booked_seat_ids": booked_seat_ids,
-        },
+        context,
     )
 
+def screening_seats(request, screening_id):
+    """Return a filtered seat list for an HTMX request."""
+    screening = get_object_or_404(
+        Screening.objects.select_related("movie", "hall"),
+        pk=screening_id,
+    )
+
+    seat_type = request.GET.get("seat_type", "all")
+
+    seats = screening.hall.seats.all()
+
+    valid_seat_types = {
+        Seat.STANDARD,
+        Seat.PREMIUM,
+        Seat.ACCESSIBLE,
+    }
+
+    if seat_type in valid_seat_types:
+        seats = seats.filter(seat_type=seat_type)
+
+    booked_seat_ids = set(
+        screening.bookings.values_list("seat_id", flat=True)
+    )
+
+    context = {
+        "screening": screening,
+        "seats": seats,
+        "booked_seat_ids": booked_seat_ids,
+        "selected_seat_type": seat_type,
+    }
+
+    return render(
+        request,
+        "bookings/partials/seat_list.html",
+        context,
+    ) 
 
 def booking_form(request, screening_id, seat_id):
     """Render a booking form for a selected screening and seat."""
