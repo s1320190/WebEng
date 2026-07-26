@@ -246,7 +246,7 @@ class BookingViewTests(TestCase):
         self.assertEqual(response.context["screening"], self.screening)
         self.assertIn(self.seat, response.context["seats"])
         self.assertIn(self.seat.id, response.context["booked_seat_ids"])
-        self.assertContains(response, "booked")
+        self.assertContains(response, "Unavailable")
 
     def test_missing_screening_returns_not_found(self):
         response = self.client.get(reverse("bookings:screening_detail", args=[999]))
