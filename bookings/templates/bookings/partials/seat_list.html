@@ -1,0 +1,48 @@
+<div class="seat-results" aria-live="polite">
+    {% if seats %}
+        <ul class="seat-grid" aria-label="Seat availability">
+            {% for seat in seats %}
+                <li class="seat-card">
+                    {% if seat.id in booked_seat_ids %}
+                        <div class="seat seat-unavailable">
+                            <span class="seat-position">
+                                Row {{ seat.row }}, Seat {{ seat.number }}
+                            </span>
+
+                            <span class="seat-type">
+                                {{ seat.get_seat_type_display }}
+                            </span>
+
+                            <span class="seat-status">
+                                Unavailable
+                            </span>
+                        </div>
+                    {% else %}
+                        <div class="seat seat-available">
+                            <span class="seat-position">
+                                Row {{ seat.row }}, Seat {{ seat.number }}
+                            </span>
+
+                            <span class="seat-type">
+                                {{ seat.get_seat_type_display }}
+                            </span>
+
+                            <span class="seat-status">
+                                Available
+                            </span>
+
+                            <a
+                                class="button button-primary"
+                                href="{% url 'bookings:booking_form' screening.id seat.id %}"
+                            >
+                                Book seat
+                            </a>
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No seats match the selected seat type.</p>
+    {% endif %}
+</div>
