@@ -1,19 +1,103 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>{% block title %}Movie Bookings{% endblock %}</title>
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        name="description"
+        content="Movie booking system for browsing movies and screenings."
+    >
+
+    <title>
+        {% block title %}Movie Bookings{% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'bookings/css/style.css' %}"
+    >
 </head>
+
 <body>
-    <header>
-        <h1><a href="{% url 'bookings:home' %}">Movie Bookings</a></h1>
-        <nav>
-            <a href="{% url 'bookings:movie_list' %}">Movies</a>
-            <a href="{% url 'bookings:screening_list' %}">Screenings</a>
-        </nav>
+    <!--
+        Keyboard users can use this link to skip the navigation
+        and move directly to the main content.
+    -->
+    <a class="skip-link" href="#main-content">
+        Skip to main content
+    </a>
+
+    <header class="site-header">
+        <div class="container header-content">
+            <a
+                class="site-title"
+                href="{% url 'bookings:home' %}"
+            >
+                Movie Bookings
+            </a>
+
+            <nav aria-label="Main navigation">
+                <ul class="navigation-list">
+                    <li>
+                        <a href="{% url 'bookings:home' %}">
+                            Home
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'bookings:movie_list' %}">
+                            Movies
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'bookings:screening_list' %}">
+                            Screenings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
     </header>
-    <main>
-        {% block content %}{% endblock %}
+
+    <main
+        id="main-content"
+        class="container main-content"
+        tabindex="-1"
+    >
+        {% if messages %}
+            <section
+                class="messages"
+                aria-label="Notifications"
+                aria-live="polite"
+            >
+                {% for message in messages %}
+                    <div
+                        class="message message-{{ message.tags }}"
+                        role="status"
+                    >
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
     </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>
+                &copy; 2026 Movie Bookings
+            </p>
+        </div>
+    </footer>
 </body>
 </html>

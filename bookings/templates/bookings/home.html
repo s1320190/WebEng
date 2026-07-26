@@ -3,28 +3,128 @@
 {% block title %}Home - Movie Bookings{% endblock %}
 
 {% block content %}
-<h2>Welcome</h2>
-<p>Browse movies and screenings, then choose a seat to start a booking.</p>
+<section class="page-header" aria-labelledby="home-title">
+    <p class="eyebrow">Movie Reservation Service</p>
 
-<h3>Movies</h3>
-<ul>
-    {% for movie in movies %}
-        <li><a href="{% url 'bookings:movie_detail' movie.id %}">{{ movie.title }}</a></li>
-    {% empty %}
-        <li>No movies are available.</li>
-    {% endfor %}
-</ul>
+    <h1 id="home-title">Welcome</h1>
 
-<h3>Upcoming Screenings</h3>
-<ul>
-    {% for screening in screenings %}
-        <li>
-            <a href="{% url 'bookings:screening_detail' screening.id %}">
-                {{ screening.movie.title }} in {{ screening.hall.name }} on {{ screening.date }} at {{ screening.start_time|time:"H:i" }}
-            </a>
-        </li>
-    {% empty %}
-        <li>No screenings are available.</li>
-    {% endfor %}
-</ul>
+    <p class="page-description">
+        Browse available movies and upcoming screenings,
+        then choose a seat to start your booking.
+    </p>
+</section>
+
+<section class="content-section" aria-labelledby="movies-title">
+    <div class="section-heading">
+        <div>
+            <h2 id="movies-title">Movies</h2>
+            <p class="section-description">
+                Select a movie to view its details and screenings.
+            </p>
+        </div>
+
+        <a class="text-link" href="{% url 'bookings:movie_list' %}">
+            View all movies
+        </a>
+    </div>
+
+    {% if movies %}
+        <div class="card-grid">
+            {% for movie in movies %}
+                <article class="card movie-card">
+                    <div class="card-content">
+                        <p class="card-label">Movie</p>
+
+                        <h3>
+                            <a href="{% url 'bookings:movie_detail' movie.id %}">
+                                {{ movie.title }}
+                            </a>
+                        </h3>
+
+                        <p>
+                            View information about this movie and
+                            check its available screenings.
+                        </p>
+                    </div>
+
+                    <a
+                        class="button button-secondary"
+                        href="{% url 'bookings:movie_detail' movie.id %}"
+                        aria-label="View details for {{ movie.title }}"
+                    >
+                        View details
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-message">
+            No movies are currently available.
+        </p>
+    {% endif %}
+</section>
+
+<section class="content-section" aria-labelledby="screenings-title">
+    <div class="section-heading">
+        <div>
+            <h2 id="screenings-title">Upcoming Screenings</h2>
+            <p class="section-description">
+                Check the next available screening times.
+            </p>
+        </div>
+
+        <a class="text-link" href="{% url 'bookings:screening_list' %}">
+            View all screenings
+        </a>
+    </div>
+
+    {% if screenings %}
+        <ul class="item-list screening-list">
+            {% for screening in screenings %}
+                <li>
+                    <article class="screening-item">
+                        <div>
+                            <p class="card-label">Screening</p>
+
+                            <h3>
+                                <a href="{% url 'bookings:screening_detail' screening.id %}">
+                                    {{ screening.movie.title }}
+                                </a>
+                            </h3>
+
+                            <dl class="detail-list">
+                                <div>
+                                    <dt>Hall</dt>
+                                    <dd>{{ screening.hall.name }}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Date</dt>
+                                    <dd>{{ screening.date }}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Time</dt>
+                                    <dd>{{ screening.start_time|time:"H:i" }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <a
+                            class="button button-primary"
+                            href="{% url 'bookings:screening_detail' screening.id %}"
+                            aria-label="View screening details for {{ screening.movie.title }}"
+                        >
+                            Choose screening
+                        </a>
+                    </article>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty-message">
+            No upcoming screenings are currently available.
+        </p>
+    {% endif %}
+</section>
 {% endblock %}
