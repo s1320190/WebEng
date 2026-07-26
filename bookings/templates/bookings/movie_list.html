@@ -3,12 +3,50 @@
 {% block title %}Movies - Movie Bookings{% endblock %}
 
 {% block content %}
-<h2>Movies</h2>
-<ul>
-    {% for movie in movies %}
-        <li><a href="{% url 'bookings:movie_detail' movie.id %}">{{ movie.title }}</a></li>
-    {% empty %}
-        <li>No movies are available.</li>
-    {% endfor %}
-</ul>
+<section class="page-header" aria-labelledby="movie-list-title">
+    <p class="eyebrow">Movie Catalogue</p>
+
+    <h1 id="movie-list-title">Movies</h1>
+
+    <p class="page-description">
+        Browse the movies currently available in the booking system.
+    </p>
+</section>
+
+<section class="content-section" aria-label="Available movies">
+    {% if movies %}
+        <div class="card-grid">
+            {% for movie in movies %}
+                <article class="card movie-card">
+                    <div class="card-content">
+                        <p class="card-label">Movie</p>
+
+                        <h2>
+                            <a href="{% url 'bookings:movie_detail' movie.id %}">
+                                {{ movie.title }}
+                            </a>
+                        </h2>
+
+                        <p>
+                            Open this movie to view more information
+                            and its available screenings.
+                        </p>
+                    </div>
+
+                    <a
+                        class="button button-primary"
+                        href="{% url 'bookings:movie_detail' movie.id %}"
+                        aria-label="View details for {{ movie.title }}"
+                    >
+                        View movie
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-message">
+            No movies are currently available.
+        </p>
+    {% endif %}
+</section>
 {% endblock %}
