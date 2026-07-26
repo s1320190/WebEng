@@ -16,4 +16,5 @@ htmlcov/
 .DS_Store
 
 # VS Code settings
-.vscode/
+.vscode/staticfiles/
+staticfiles/

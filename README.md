@@ -49,3 +49,41 @@ uv run python manage.py test
 uv run black .
 uv run pylint main.py
 ```
+
+## Deployment
+
+This project is prepared for production deployment.
+
+### Hosting
+- Render
+
+### Application Server
+- Gunicorn
+
+### Static Files
+- WhiteNoise
+
+### Database
+- SQLite for local development
+- PostgreSQL for production (via DATABASE_URL)
+
+### Build Commands
+
+```bash
+pip install -r requirements.txt
+python manage.py collectstatic --noinput
+python manage.py migrate
+```
+
+### Run
+
+```bash
+gunicorn webeng.wsgi:application
+```
+
+### Environment Variables
+
+- SECRET_KEY
+- DEBUG
+- ALLOWED_HOSTS
+- DATABASE_URL (production)
